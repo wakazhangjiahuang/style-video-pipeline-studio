@@ -1,0 +1,34 @@
+{
+  "id": "editroom",
+  "title": "可选精修 · Editroom 与整数帧",
+  "summary": "Apple Silicon Mac 可接入 Editroom 做时间轴精修，其他环境沿用 HyperFrames。",
+  "category": "渲染与验收",
+  "tags": [
+    "Editroom",
+    "Apple Silicon",
+    "MCP",
+    "整数帧"
+  ],
+  "body": "## 平台与交接\n\n模块 05 提供 `check_platform.sh`、Editroom MCP 配置示例、整数帧量测脚本和音轨抽取脚本。按包内说明在 Apple Silicon macOS 14+ 上准备 Editroom；调用后先量测源片段并按目标 fps 对齐整数帧，再整理可手调的时间轴工程。",
+  "sourceRefs": [
+    "architecture"
+  ],
+  "records": [
+    {
+      "id": "EDITROOM-01",
+      "path": [
+        "精修",
+        "平台与帧对齐"
+      ],
+      "title": "选用前核对平台与时间轴",
+      "standard": "具备受支持的 Mac 和已安装的 Editroom 时验证实际 MCP 连接；精修后重新做门 B。",
+      "pitfall": "对齐帧数后仍须核对音轨起止与结尾。",
+      "basis": "架构图 · 可选精修器；部署包 · 模块 05",
+      "priority": "按需核对",
+      "redline": false,
+      "sourceRefs": [
+        "architecture"
+      ]
+    }
+  ]
+}

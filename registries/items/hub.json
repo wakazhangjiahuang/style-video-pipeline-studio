@@ -1,0 +1,50 @@
+{
+  "id": "hub",
+  "title": "知识库中枢 · 风格与契约",
+  "summary": "GitHub 负责版本化风格和契约，Skill 适配宿主，MCP 承担运行时调用。",
+  "category": "架构与风格",
+  "tags": [
+    "GitHub",
+    "SSOT",
+    "MCP",
+    "风格库"
+  ],
+  "body": "## 单一事实源\n\n架构约定风格保存在 `templates/<id>/style_spec.md`；提取与编排协议拟放入 `core/`，分镜数据契约拟放入 `schemas/shotbook.schema.json`。薄适配层按宿主输出 SKILL.md 或 GPT Instructions，复用同一版风格规范。\n\n## 运行时边界\n\n`style-kb-mcp` 设计包括列出、读取、写入风格与验证成片。上传包包含本地 HTTP 工作台和可选 Editroom MCP 配置示例。核心 style-kb-mcp 服务、标准 Schema 和宿主适配器仍需要实现。",
+  "sourceRefs": [
+    "architecture"
+  ],
+  "records": [
+    {
+      "id": "HUB-01",
+      "path": [
+        "风格库",
+        "版本化"
+      ],
+      "title": "按风格 ID 维护规格书",
+      "standard": "在同一 style_spec.md 中记录可继承的视觉约束与动态选卡规则。",
+      "pitfall": "仓库当前以目录和本地编辑入口承接后续风格入库。",
+      "basis": "架构图 · GitHub 知识库",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "HUB-02",
+      "path": [
+        "宿主适配",
+        "运行时"
+      ],
+      "title": "核对实际接入能力",
+      "standard": "部署后单独实测真实 MCP 客户端的列出、读取、写入和验证能力。",
+      "pitfall": "当前 JSON 索引用于静态查询。Editroom 配置依赖已安装的 Mac 工具。",
+      "basis": "架构图 · 中枢层；部署包 · 模块 03、05",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "module_id": "05_editroom_mcp_optional",
+  "stage": "Optional Polisher (Apple Silicon macOS 14+ Only)",
+  "purpose": "Editroom 44-tool MCP integration + integer-frame duration snapping + audio track detachment",
+  "upstream_github": [
+    "https://github.com/robbietilton/Editroom"
+  ]
+}

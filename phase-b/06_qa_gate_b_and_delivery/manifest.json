@@ -1,0 +1,6 @@
+{
+  "module_id": "06_qa_gate_b_and_delivery",
+  "stage": "Independent Verification Gate B & Delivery",
+  "purpose": "Verify 60fps constancy, A/V sync <= 80ms, loudness, subtitle CER, extract safety-zone keyframes, and git commit",
+  "upstream_github": []
+}

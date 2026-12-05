@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "editroom": {
+      "command": "/Applications/Editroom.app/Contents/MacOS/Editroom",
+      "args": [
+        "--mcp"
+      ]
+    }
+  }
+}

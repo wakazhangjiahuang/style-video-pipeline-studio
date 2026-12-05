@@ -1,0 +1,51 @@
+{
+  "id": "shotbook",
+  "title": "B2–B3 · 动态分镜与混音",
+  "summary": "按新稿的并列、对比、因果选择卡型；画面定稿后切换上下文处理声轨。",
+  "category": "生产流程",
+  "tags": [
+    "SHOTBOOK",
+    "A-roll",
+    "B-roll",
+    "122 BPM",
+    "混音"
+  ],
+  "body": "## 以音频为时间基准\n\nSHOTBOOK 记录项目、风格、画幅、音频和镜头列表。镜头记录时间区间、角色、卡型和关键词锚点。AI 导演根据新稿语义生成候选分镜，再用 `shotbook_validator.py` 检查基本字段、区间和重叠。包内脚本提供校验，分镜生成由宿主完成。\n\n## 画面与声音分开定稿\n\n保留冻结的画面稿，再按 `prompt_b3_audio_clear.md` 清理上下文处理配乐和音效。122 BPM 是架构给出的配乐编排设定，按口播做闪避。包内 `audio_ducking.py` 调用 ffmpeg 做侧链和归一化，输入 BGM 的节拍由素材或制作人员确认。",
+  "sourceRefs": [
+    "architecture"
+  ],
+  "records": [
+    {
+      "id": "SHOTBOOK-01",
+      "path": [
+        "镜头",
+        "语义选卡"
+      ],
+      "title": "由当前口播决定卡型与条数",
+      "standard": "按信息关系安排卡片，依据实测时间设置镜头和关键词锚点。",
+      "pitfall": "样例中的秒点和卡型仅用于示范。当前校验器主要检查区间与重叠，仍需核对空隙和最终镜头的收口。",
+      "basis": "架构图 · B2；部署包 · 模块 02",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "SHOTBOOK-02",
+      "path": [
+        "声音",
+        "上下文隔离"
+      ],
+      "title": "锁画面后安排配乐与闪避",
+      "standard": "核对口播可懂度及配乐退让，保留画面版本供回查。",
+      "pitfall": "侧链脚本不检测 BPM。",
+      "basis": "架构图 · B3；部署包 · 模块 02",
+      "priority": "按需核对",
+      "redline": false,
+      "sourceRefs": [
+        "architecture"
+      ]
+    }
+  ]
+}

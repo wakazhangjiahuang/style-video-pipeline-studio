@@ -1,0 +1,2 @@
+/* Adapted from the owner's OPS·SOP sample: warm paper, editorial hierarchy, vermilion accents. */
+:root{--paper:#F7F6F3;--surface:#FFFFFF;--subtle:#EFEDE8;--ink:#18181B;--line:#E2E0D8;--accent:#C83214}.hero h1{letter-spacing:-.035em}.card h3{font-weight:650}.module>h2{border-bottom:2px solid var(--ink);padding-bottom:12px}

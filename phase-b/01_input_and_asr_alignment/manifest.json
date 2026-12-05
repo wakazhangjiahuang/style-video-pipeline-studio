@@ -1,0 +1,8 @@
+{
+  "module_id": "01_input_and_asr_alignment",
+  "stage": "B1",
+  "purpose": "Generate millisecond timestamps via faster-whisper and enforce ground-truth script alignment (CER <= 1%)",
+  "upstream_github": [
+    "https://github.com/SYSTRAN/faster-whisper"
+  ]
+}

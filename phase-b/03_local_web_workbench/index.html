@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识口播独立交互工作台 · Local-First Workbench</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --line: #cbd5e1; --blue: #1d4ed8; --teal: #0f766e; --amber: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Noto Sans SC", "PingFang SC", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--ink); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 16px; }
+  .badge { font-size: 12px; background: #1e293b; border: 1px solid #334155; padding: 4px 10px; border-radius: 999px; }
+  nav { display: flex; gap: 8px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+  nav button { padding: 8px 14px; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--muted); }
+  nav button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { max-width: 1180px; margin: 20px auto; padding: 0 20px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { margin: 0 0 12px; font-size: 15px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-family: inherit; font-size: 13px; }
+  textarea { min-height: 220px; font-family: ui-monospace, monospace; line-height: 1.5; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; border: none; background: var(--blue); color: #fff; font-weight: 600; cursor: pointer; margin-top: 10px; font-size: 13px; }
+  .btn-teal { background: var(--teal); }
+  .btn-amber { background: var(--amber); }
+  .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .shot-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
+  .shot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
+  .status { margin-top: 10px; font-size: 12px; color: var(--teal); white-space: pre-wrap; font-family: ui-monospace, monospace; background: #f1f5f9; padding: 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>知识口播独立交互工作台（SSOT + MCP + SHOTBOOK）</h1>
+  <span class="badge" id="modeBadge">检测本地桥接服务...</span>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('kb', this)">阶段 A · 风格知识库 (style_spec.md)</button>
+  <button onclick="switchTab('shotbook', this)">阶段 B · 动态口播与 SHOTBOOK 编排</button>
+  <button onclick="switchTab('qa', this)">验证门 B · 字幕原稿 Diff 与 ffprobe 质检</button>
+  <button onclick="switchTab('mcp', this)">Git 风格归档</button>
+</nav>
+
+<main>
+  <!-- TAB 1: Style KB -->
+  <section id="tab-kb" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h2>已入库风格模版（templates/）</h2>
+        <label>选择风格模版</label>
+        <select id="styleSelect" onchange="loadSelectedStyle()"></select>
+        <label>或新建风格 ID（英文/下划线）</label>
+        <input id="newStyleId" placeholder="例如：tech_minimal_dark">
+        <button class="btn btn-teal" onclick="saveStyle()">保存到本地知识库</button>
+        <button class="btn btn-outline" onclick="downloadStyle()">导出 style_spec.md</button>
+        <div class="status" id="kbStatus">就绪。</div>
+      </div>
+      <div class="card">
+        <h2>纯自然语言规格书编辑器（不锁死时间轴与卡片数）</h2>
+        <textarea id="styleEditor" placeholder="在这里粘贴或微调阶段 A 提取出的 style_spec.md..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Dynamic SHOTBOOK -->
+  <section id="tab-shotbook" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>阶段 B 输入：新口播稿（字幕真值）+ 资料源</h2>
+        <label>选用风格 ID</label>
+        <input id="sbStyleId" value="magazine_collage">
+        <label>新口播稿原文（作为字幕 100% 文字真值）</label>
+        <textarea id="scriptInput" style="min-height:140px;" placeholder="粘贴你的新口播稿..."></textarea>
+        <label>资料源要点（截图说明 / 数据 / 核心观点）</label>
+        <textarea id="sourceInput" style="min-height:110px;" placeholder="粘贴本条视频的资料源..."></textarea>
+        <button class="btn btn-amber" onclick="addShot()">+ 新增动态镜头卡片</button>
+        <button class="btn" onclick="saveShotbook()">保存 SHOTBOOK.json</button>
+        <button class="btn btn-outline" onclick="exportShotbook()">下载 JSON</button>
+      </div>
+      <div class="card">
+        <h2>动态镜头编排（按语义自由增删改序）</h2>
+        <div id="shotsContainer"></div>
+        <div class="status" id="sbStatus">点击“+ 新增动态镜头卡片”开始编排，或由 Agent 自动生成后在此微调。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QA Gate B -->
+  <section id="tab-qa" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>原稿 vs ASR 字幕零错字校对</h2>
+        <label>口播稿原文（Ground Truth）</label>
+        <textarea id="gtText" style="min-height:110px;" placeholder="粘贴原稿..."></textarea>
+        <label>ASR 识别文本（faster-whisper 输出）</label>
+        <textarea id="asrText" style="min-height:110px;" placeholder="粘贴识别字幕..."></textarea>
+        <button class="btn btn-teal" onclick="runSubtitleCheck()">执行相似度 / 错字比对</button>
+        <div class="status" id="diffResult">等待比对...</div>
+      </div>
+      <div class="card">
+        <h2>成片 ffprobe 硬指标校验（需本地桥接服务运行）</h2>
+        <label>成片 MP4 本地绝对路径</label>
+        <input id="mp4Path" placeholder="/path/to/output.mp4">
+        <button class="btn btn-amber" onclick="runVerify()">运行验证门 B（60fps / 同步 / 响度）</button>
+        <div class="status" id="verifyResult">等待校验...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Git archive -->
+  <section id="tab-mcp" class="panel">
+    <div class="card">
+      <h2>风格规格归档</h2>
+      <p>Git 提交仅包含 <code>templates/</code>。分镜草稿保存在本机，可下载为 JSON。</p>
+      <label>Git Commit 备注</label>
+      <input id="gitMsg" value="chore: update style templates and shotbook">
+      <button class="btn" onclick="gitCommit()">一键本地 git commit 存档</button>
+      <div class="status" id="gitStatus">推送到 GitHub 请在终端执行：git push origin main</div>
+    </div>
+  </section>
+</main>
+
+<script>
+let templatesCache = [];
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+let shots = [
+  { shot_id: "S01", role: "A-roll", archetype: "truth-header", trigger_keyword: "开场第一句", start_ms: 0, end_ms: 2200, note: "开场定调胶囊" },
+  { shot_id: "S02", role: "B-roll", archetype: "halftone-machine", trigger_keyword: "核心痛点词", start_ms: 2200, end_ms: 5000, note: "半调拼贴隐喻" }
+];
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function init(selectedStyle) {
+  renderShots();
+  try {
+    const r = await fetch('/api/templates');
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    templatesCache = d.templates || [];
+    document.getElementById('modeBadge').textContent = '已连接本地桥接';
+    populateSelect(selectedStyle);
+  } catch (e) {
+    document.getElementById('modeBadge').textContent = '纯前端离线预览模式（运行 server.py 开启全功能）';
+    templatesCache = [{ style_id: 'magazine_collage', content: '# 请运行 python3 phase-b/03_local_web_workbench/server.py 自动加载本地 templates/ 目录' }];
+    populateSelect();
+  }
+}
+
+function populateSelect(selectedStyle) {
+  const sel = document.getElementById('styleSelect');
+  sel.innerHTML = templatesCache.map(t => `<option value="${escapeHTML(t.style_id)}">${escapeHTML(t.style_id)}</option>`).join('');
+  if (selectedStyle) sel.value = selectedStyle;
+  loadSelectedStyle();
+}
+
+function loadSelectedStyle() {
+  const sid = document.getElementById('styleSelect').value;
+  const found = templatesCache.find(t => t.style_id === sid);
+  document.getElementById('styleEditor').value = found ? found.content : '';
+  document.getElementById('sbStyleId').value = sid || 'magazine_collage';
+}
+
+async function saveStyle() {
+  const sid = (document.getElementById('newStyleId').value || document.getElementById('styleSelect').value).trim();
+  const content = document.getElementById('styleEditor').value;
+  try {
+    const r = await fetch('/api/templates', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ style_id: sid, content })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      document.getElementById('kbStatus').textContent = d.error;
+      return;
+    }
+    document.getElementById('kbStatus').textContent = '已保存：' + d.style_id;
+    document.getElementById('newStyleId').value = '';
+    await init(d.style_id);
+  } catch (e) {
+    document.getElementById('kbStatus').textContent = '离线模式无法写磁盘，请点击“导出 style_spec.md”或启动 server.py。';
+  }
+}
+
+function downloadStyle() {
+  const blob = new Blob([document.getElementById('styleEditor').value], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'style_spec.md'; a.click();
+}
+
+function renderShots() {
+  const box = document.getElementById('shotsContainer');
+  box.innerHTML = shots.map((s, idx) => `
+    <div class="shot-item">
+      <div class="shot-head">
+        <span>${escapeHTML(s.shot_id)} · ${escapeHTML(s.role)} · ${escapeHTML(s.archetype)}</span>
+        <div>
+          <button class="btn-outline" style="padding:2px 6px;cursor:pointer;" onclick="moveShot(${idx},-1)">↑</button>
+          <button class="btn-outline" style="padding:2px 6px;cursor:pointer;" onclick="moveShot(${idx},1)">↓</button>
+          <button class="btn-outline" style="padding:2px 6px;cursor:pointer;" onclick="removeShot(${idx})">删</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <input value="${escapeHTML(s.archetype)}" onchange="shots[${idx}].archetype=this.value" placeholder="卡型 ID">
+        <input value="${escapeHTML(s.trigger_keyword)}" onchange="shots[${idx}].trigger_keyword=this.value" placeholder="触发关键词">
+        <input value="${escapeHTML(s.note)}" onchange="shots[${idx}].note=this.value" placeholder="内容摘要">
+      </div>
+    </div>`).join('');
+}
+
+function addShot() {
+  const n = shots.length + 1;
+  shots.push({ shot_id: 'S0' + n, role: n % 2 ? 'A-roll' : 'B-roll', archetype: 'capsule-list', trigger_keyword: '新关键词', start_ms: 0, end_ms: 2500, note: '动态新增卡片' });
+  renderShots();
+}
+function moveShot(i, d) {
+  const j = i + d; if (j < 0 || j >= shots.length) return;
+  [shots[i], shots[j]] = [shots[j], shots[i]]; renderShots();
+}
+function removeShot(i) { shots.splice(i, 1); renderShots(); }
+
+function buildShotbookPayload() {
+  return {
+    project_id: "demo_project",
+    style_id: document.getElementById('sbStyleId').value,
+    canvas: { width: 1080, height: 1920, fps: 60 },
+    audio: { source_path: "./audio.wav", duration_sec: 0, ground_truth_script_aligned: false },
+    script: document.getElementById('scriptInput').value,
+    sources: document.getElementById('sourceInput').value,
+    shots
+  };
+}
+
+async function saveShotbook() {
+  try {
+    const r = await fetch('/api/shotbook', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(buildShotbookPayload())
+    });
+    const data = await r.json();
+    document.getElementById('sbStatus').textContent = r.ok ? '已保存：' + data.path : data.error;
+  } catch (e) {
+    document.getElementById('sbStatus').textContent = '离线模式请使用“下载 JSON”。';
+  }
+}
+
+function exportShotbook() {
+  const blob = new Blob([JSON.stringify(buildShotbookPayload(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'SHOTBOOK.json'; a.click();
+}
+
+function runSubtitleCheck() {
+  const norm = s => s.replace(/[\s\p{P}]+/gu, '').toLowerCase();
+  const a = norm(document.getElementById('gtText').value);
+  const b = norm(document.getElementById('asrText').value);
+  if (!a || !b) { document.getElementById('diffResult').textContent = '请同时输入原稿和识别文本。'; return; }
+  let same = 0; const len = Math.max(a.length, b.length);
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] === b[i]) same++;
+  const ratio = ((same / len) * 100).toFixed(2);
+  document.getElementById('diffResult').textContent = `对齐率约 ${ratio}%（原稿 ${a.length} 字 / ASR ${b.length} 字）。请始终以原稿文字作为字幕真值输出。`;
+}
+
+async function runVerify() {
+  const mp4_path = document.getElementById('mp4Path').value.trim();
+  try {
+    const r = await fetch('/api/verify', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ mp4_path })
+    });
+    document.getElementById('verifyResult').textContent = await r.text();
+  } catch (e) {
+    document.getElementById('verifyResult').textContent = '请先运行 python3 phase-b/03_local_web_workbench/server.py 后再调用 ffprobe 校验。';
+  }
+}
+
+async function gitCommit() {
+  try {
+    const r = await fetch('/api/git-sync', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ message: document.getElementById('gitMsg').value })
+    });
+    document.getElementById('gitStatus').textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    document.getElementById('gitStatus').textContent = '请先运行 python3 phase-b/03_local_web_workbench/server.py。';
+  }
+}
+
+async function restoreDraft() {
+  try {
+    const response = await fetch('/api/shotbook');
+    if (!response.ok) return;
+    const draft = await response.json();
+    if (!draft.project_id || !Array.isArray(draft.shots)) return;
+    shots = draft.shots;
+    document.getElementById('sbStyleId').value = draft.style_id || '';
+    document.getElementById('scriptInput').value = draft.script || '';
+    document.getElementById('sourceInput').value = draft.sources || '';
+    renderShots();
+  } catch {
+    document.getElementById('sbStatus').textContent = '本地草稿读取失败。';
+  }
+}
+init().then(restoreDraft);
+</script>
+</body>
+</html>

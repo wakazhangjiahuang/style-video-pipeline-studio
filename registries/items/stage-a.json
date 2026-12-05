@@ -1,0 +1,50 @@
+{
+  "id": "stage-a",
+  "title": "阶段 A · 从参考片提取风格",
+  "summary": "用 Gemini 或 GPT 提取同一体例的 style_spec.md，并用陌生口播过门 A。",
+  "category": "架构与风格",
+  "tags": [
+    "Gemini",
+    "GPT",
+    "style_spec.md",
+    "门 A"
+  ],
+  "body": "## 输入与双轨取证\n\n输入一条参考 MP4，可补截图、字体、配色和目标画幅。架构以 9:16、1080×1920 为目标示例。Gemini 路线用原生音视频理解，长视频可调帧，并用 ffprobe 核对切点、帧率及声轨。GPT 路线先准备关键帧拼图、切点表和 ASR 字幕，再依据结构化证据写规格书。\n\n## 规格与冷启动\n\n视觉规范可记录 HEX 配色、磨砂透明度与模糊、字号、字距、安全区及相对动效（例如 +60 ms、+150 ms）。胶囊列表可用 2–6 项、对比双卡、拼贴 B-roll 或贴纸，实际组合按新稿语义选择。门 A 在无历史上下文的新窗口导入规格书和一条陌生 20 秒稿，验证能独立产出有效 SHOTBOOK 与可渲染 HTML。",
+  "sourceRefs": [
+    "architecture"
+  ],
+  "records": [
+    {
+      "id": "STAGE-A-01",
+      "path": [
+        "参考片",
+        "取证"
+      ],
+      "title": "生成两条路径共用的风格规格",
+      "standard": "只固定视觉语言和相对节拍，保留来源证据。",
+      "pitfall": "别把参考片文案、绝对时间点、卡片数量写成通用规则。",
+      "basis": "架构图 · 阶段 A",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "STAGE-A-02",
+      "path": [
+        "门 A",
+        "独立验证"
+      ],
+      "title": "用陌生 20 秒稿冷启动",
+      "standard": "核对合法 SHOTBOOK、可渲染 HTML，以及是否零人工补规则。",
+      "pitfall": "阶段 B 包没有提供阶段 A 实现或冷启动的实际测试素材。",
+      "basis": "架构图 · 独立验证门 A",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    }
+  ]
+}

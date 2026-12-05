@@ -1,0 +1,10 @@
+{
+  "module_id": "02_dynamic_shotbook_engine",
+  "stage": "B2 + B3",
+  "purpose": "Validate dynamic SHOTBOOK.json (no fixed timeline/cards) and mix 122 BPM BGM with auto-ducking after /clear",
+  "upstream_github": [
+    "https://github.com/vibe-motion/skills",
+    "https://github.com/Vincentwei1021/video-shotcraft",
+    "https://github.com/pyang5166/gbro-collage-broll"
+  ]
+}

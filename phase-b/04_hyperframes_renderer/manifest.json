@@ -1,0 +1,11 @@
+{
+  "module_id": "04_hyperframes_renderer",
+  "stage": "Primary Renderer (Cross-Platform)",
+  "purpose": "Deterministic 60fps HTML/CSS/JS -> MP4 rendering via HeyGen HyperFrames CLI (8GB RAM safe serial mode)",
+  "upstream_github": [
+    "https://github.com/heygen-com/hyperframes",
+    "https://github.com/heygen-com/hyperframes-launches",
+    "https://github.com/YeJe-cpu/SeeCut",
+    "https://github.com/YeJe-cpu/easy-jianying"
+  ]
+}

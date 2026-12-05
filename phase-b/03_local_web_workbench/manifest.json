@@ -1,0 +1,6 @@
+{
+  "module_id": "03_local_web_workbench",
+  "stage": "Local-First Workbench",
+  "purpose": "Interactive browser UI (http://127.0.0.1:8787) + local Python bridge for style_spec.md, SHOTBOOK, QA and git sync",
+  "upstream_github": []
+}

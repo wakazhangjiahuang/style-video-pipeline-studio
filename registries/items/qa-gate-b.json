@@ -1,0 +1,67 @@
+{
+  "id": "qa-gate-b",
+  "title": "验证门 B · 成片复核与交付",
+  "summary": "交付前逐项核对成片字幕、画面安全区、帧率、音画差、响度和人工终审。",
+  "category": "渲染与验收",
+  "tags": [
+    "ffprobe",
+    "响度",
+    "CER",
+    "安全区",
+    "截帧"
+  ],
+  "body": "## 架构目标与包内实现\n\n| 项目 | 架构审校稿 | 部署包原脚本 |\n| --- | --- | --- |\n| 字幕 | 与原稿比对，零错字 | 传入 script 和 SRT 时，用归一化 SequenceMatcher 检查相似度 ≥ 99% |\n| 画面安全区 | 检查眼部与底部字幕区 | ffmpeg 按间隔抽帧，须人工检查 |\n| 帧率 | 60 fps 恒定 | 用平均帧率与 60 fps 的差值做筛查，容差 0.5 |\n| 音画差 | < 80 ms | 比较音视频流时长，阈值 ≤ 80 ms |\n| 响度 | -16±2 dB（架构图原述，未标明量测口径） | volumedetect 平均电平 -20 至 -12 dB，峰值 ≤ -0.5 dB |\n\n模块 06 的 `verify_video.py` 和 `extract_safety_frames.py` 支持基础检查与抽帧。真实成片还需人工逐项核对后再交付与归档。",
+  "sourceRefs": [
+    "architecture"
+  ],
+  "records": [
+    {
+      "id": "QA-GATE-B-01",
+      "path": [
+        "字幕",
+        "原稿 Diff"
+      ],
+      "title": "逐字核对最终交付字幕",
+      "standard": "对成片所用 SRT 与确认稿检查术语、数字和句序，按架构目标验收零错字。",
+      "pitfall": "99% 的归一化相似度是当前实现，不能作为 CER=0% 的凭证。",
+      "basis": "架构图 · 门 B；部署包 · 模块 06",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "QA-GATE-B-02",
+      "path": [
+        "安全区",
+        "人工终审"
+      ],
+      "title": "抽帧查看眼部及底部",
+      "standard": "检查主要卡型、关键切点与底部字幕区，再完成人工终审。",
+      "pitfall": "定时截帧只产生证据，脚本未实现 Playwright 安全区判定。",
+      "basis": "架构图 · 门 B；部署包 · 模块 06",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "QA-GATE-B-03",
+      "path": [
+        "硬指标",
+        "媒体量测"
+      ],
+      "title": "复核恒定 60 fps、音画差与响度",
+      "standard": "逐项按架构目标留对应报告，成片与报告一同归档。",
+      "pitfall": "平均帧率、流时长差、平均电平各有不同口径。脚本通过后仍需按架构目标复核。",
+      "basis": "架构图 · 门 B；部署包 · 模块 06",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    }
+  ]
+}

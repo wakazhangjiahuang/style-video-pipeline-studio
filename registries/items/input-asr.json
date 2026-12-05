@@ -1,0 +1,50 @@
+{
+  "id": "input-asr",
+  "title": "B1 · 输入与字幕对齐",
+  "summary": "以新稿为字幕文字来源，以实拍口播或真人干声提供时间，资料用于填充知识卡片。",
+  "category": "生产流程",
+  "tags": [
+    "faster-whisper",
+    "字幕",
+    "毫秒时间戳",
+    "SRT"
+  ],
+  "body": "## 三类素材\n\n| 输入 | 用途 |\n| --- | --- |\n| 口播原稿 .md / .txt | 保留术语、缩写和实际字幕字词 |\n| 资料源 | 提供截图、数据、文章要点和图标 |\n| 完整口播视频或干声 | 决定时长与字幕锚点，优先用真实音轨试跑 |\n\n包内 `transcribe_and_align.py` 提取 ASR 词级毫秒时间戳，输出 JSON 与使用原稿字词的 SRT。原稿分句与 ASR 段数不等时，当前实现按字数比例分配时间，须逐句听校。外部克隆 TTS 和数字人属于架构备选。",
+  "sourceRefs": [
+    "architecture"
+  ],
+  "records": [
+    {
+      "id": "INPUT-ASR-01",
+      "path": [
+        "输入",
+        "口播原稿"
+      ],
+      "title": "以确认稿核对专有名词与数字",
+      "standard": "先确认原稿与音频对应；字幕保留已核定字词。",
+      "pitfall": "自动识别稿用于找时间点。实际口播有改词时先更新确认稿。",
+      "basis": "架构图 · 阶段 B 输入；部署包 · 模块 01",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    },
+    {
+      "id": "INPUT-ASR-02",
+      "path": [
+        "时间轴",
+        "人工听校"
+      ],
+      "title": "复核 SRT 进出点",
+      "standard": "抽检开场、快语速、数字与转场，检查口型与句段进出点。",
+      "pitfall": "当前脚本的按字数分配只是时间估计。原始 ASR 相似度也不能替代交付字幕 diff。",
+      "basis": "架构图 · B1；部署包 · 模块 01 对齐脚本",
+      "priority": "必查",
+      "redline": true,
+      "sourceRefs": [
+        "architecture"
+      ]
+    }
+  ]
+}

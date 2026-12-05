@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "revision": "443523be4d7a8ea1236aaab1a480687f3979a37f62d2e33243507cccee02a122",
+  "total": 8,
+  "recordCount": 15,
+  "items": [
+    {
+      "id": "stage-a",
+      "title": "阶段 A · 从参考片提取风格",
+      "summary": "用 Gemini 或 GPT 提取同一体例的 style_spec.md，并用陌生口播过门 A。",
+      "category": "架构与风格",
+      "tags": [
+        "Gemini",
+        "GPT",
+        "style_spec.md",
+        "门 A"
+      ],
+      "searchText": "## 输入与双轨取证\n\n输入一条参考 MP4，可补截图、字体、配色和目标画幅。架构以 9:16、1080×1920 为目标示例。Gemini 路线用原生音视频理解，长视频可调帧，并用 ffprobe 核对切点、帧率及声轨。GPT 路线先准备关键帧拼图、切点表和 ASR 字幕，再依据结构化证据写规格书。\n\n## 规格与冷启动\n\n视觉规范可记录 HEX 配色、磨砂透明度与模糊、字号、字距、安全区及相对动效（例如 +60 ms、+150 ms）。胶囊列表可用 2–6 项、对比双卡、拼贴 B-roll 或贴纸，实际组合按新稿语义选择。门 A 在无历史上下文的新窗口导入规格书和一条陌生 20 秒稿，验证能独立产出有效 SHOTBOOK 与可渲染 HTML。 [{\"basis\":\"架构图 · 阶段 A\",\"id\":\"STAGE-A-01\",\"path\":[\"参考片\",\"取证\"],\"pitfall\":\"别把参考片文案、绝对时间点、卡片数量写成通用规则。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"只固定视觉语言和相对节拍，保留来源证据。\",\"title\":\"生成两条路径共用的风格规格\"},{\"basis\":\"架构图 · 独立验证门 A\",\"id\":\"STAGE-A-02\",\"path\":[\"门 A\",\"独立验证\"],\"pitfall\":\"阶段 B 包没有提供阶段 A 实现或冷启动的实际测试素材。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"核对合法 SHOTBOOK、可渲染 HTML，以及是否零人工补规则。\",\"title\":\"用陌生 20 秒稿冷启动\"}]"
+    },
+    {
+      "id": "hub",
+      "title": "知识库中枢 · 风格与契约",
+      "summary": "GitHub 负责版本化风格和契约，Skill 适配宿主，MCP 承担运行时调用。",
+      "category": "架构与风格",
+      "tags": [
+        "GitHub",
+        "SSOT",
+        "MCP",
+        "风格库"
+      ],
+      "searchText": "## 单一事实源\n\n架构约定风格保存在 `templates/<id>/style_spec.md`；提取与编排协议拟放入 `core/`，分镜数据契约拟放入 `schemas/shotbook.schema.json`。薄适配层按宿主输出 SKILL.md 或 GPT Instructions，复用同一版风格规范。\n\n## 运行时边界\n\n`style-kb-mcp` 设计包括列出、读取、写入风格与验证成片。上传包包含本地 HTTP 工作台和可选 Editroom MCP 配置示例。核心 style-kb-mcp 服务、标准 Schema 和宿主适配器仍需要实现。 [{\"basis\":\"架构图 · GitHub 知识库\",\"id\":\"HUB-01\",\"path\":[\"风格库\",\"版本化\"],\"pitfall\":\"仓库当前以目录和本地编辑入口承接后续风格入库。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"在同一 style_spec.md 中记录可继承的视觉约束与动态选卡规则。\",\"title\":\"按风格 ID 维护规格书\"},{\"basis\":\"架构图 · 中枢层；部署包 · 模块 03、05\",\"id\":\"HUB-02\",\"path\":[\"宿主适配\",\"运行时\"],\"pitfall\":\"当前 JSON 索引用于静态查询。Editroom 配置依赖已安装的 Mac 工具。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"部署后单独实测真实 MCP 客户端的列出、读取、写入和验证能力。\",\"title\":\"核对实际接入能力\"}]"
+    },
+    {
+      "id": "input-asr",
+      "title": "B1 · 输入与字幕对齐",
+      "summary": "以新稿为字幕文字来源，以实拍口播或真人干声提供时间，资料用于填充知识卡片。",
+      "category": "生产流程",
+      "tags": [
+        "faster-whisper",
+        "字幕",
+        "毫秒时间戳",
+        "SRT"
+      ],
+      "searchText": "## 三类素材\n\n| 输入 | 用途 |\n| --- | --- |\n| 口播原稿 .md / .txt | 保留术语、缩写和实际字幕字词 |\n| 资料源 | 提供截图、数据、文章要点和图标 |\n| 完整口播视频或干声 | 决定时长与字幕锚点，优先用真实音轨试跑 |\n\n包内 `transcribe_and_align.py` 提取 ASR 词级毫秒时间戳，输出 JSON 与使用原稿字词的 SRT。原稿分句与 ASR 段数不等时，当前实现按字数比例分配时间，须逐句听校。外部克隆 TTS 和数字人属于架构备选。 [{\"basis\":\"架构图 · 阶段 B 输入；部署包 · 模块 01\",\"id\":\"INPUT-ASR-01\",\"path\":[\"输入\",\"口播原稿\"],\"pitfall\":\"自动识别稿用于找时间点。实际口播有改词时先更新确认稿。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"先确认原稿与音频对应；字幕保留已核定字词。\",\"title\":\"以确认稿核对专有名词与数字\"},{\"basis\":\"架构图 · B1；部署包 · 模块 01 对齐脚本\",\"id\":\"INPUT-ASR-02\",\"path\":[\"时间轴\",\"人工听校\"],\"pitfall\":\"当前脚本的按字数分配只是时间估计。原始 ASR 相似度也不能替代交付字幕 diff。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"抽检开场、快语速、数字与转场，检查口型与句段进出点。\",\"title\":\"复核 SRT 进出点\"}]"
+    },
+    {
+      "id": "shotbook",
+      "title": "B2–B3 · 动态分镜与混音",
+      "summary": "按新稿的并列、对比、因果选择卡型；画面定稿后切换上下文处理声轨。",
+      "category": "生产流程",
+      "tags": [
+        "SHOTBOOK",
+        "A-roll",
+        "B-roll",
+        "122 BPM",
+        "混音"
+      ],
+      "searchText": "## 以音频为时间基准\n\nSHOTBOOK 记录项目、风格、画幅、音频和镜头列表。镜头记录时间区间、角色、卡型和关键词锚点。AI 导演根据新稿语义生成候选分镜，再用 `shotbook_validator.py` 检查基本字段、区间和重叠。包内脚本提供校验，分镜生成由宿主完成。\n\n## 画面与声音分开定稿\n\n保留冻结的画面稿，再按 `prompt_b3_audio_clear.md` 清理上下文处理配乐和音效。122 BPM 是架构给出的配乐编排设定，按口播做闪避。包内 `audio_ducking.py` 调用 ffmpeg 做侧链和归一化，输入 BGM 的节拍由素材或制作人员确认。 [{\"basis\":\"架构图 · B2；部署包 · 模块 02\",\"id\":\"SHOTBOOK-01\",\"path\":[\"镜头\",\"语义选卡\"],\"pitfall\":\"样例中的秒点和卡型仅用于示范。当前校验器主要检查区间与重叠，仍需核对空隙和最终镜头的收口。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"按信息关系安排卡片，依据实测时间设置镜头和关键词锚点。\",\"title\":\"由当前口播决定卡型与条数\"},{\"basis\":\"架构图 · B3；部署包 · 模块 02\",\"id\":\"SHOTBOOK-02\",\"path\":[\"声音\",\"上下文隔离\"],\"pitfall\":\"侧链脚本不检测 BPM。\",\"priority\":\"按需核对\",\"redline\":false,\"sourceRefs\":[\"architecture\"],\"standard\":\"核对口播可懂度及配乐退让，保留画面版本供回查。\",\"title\":\"锁画面后安排配乐与闪避\"}]"
+    },
+    {
+      "id": "local-workbench",
+      "title": "本地生产工作台 · 操作入口",
+      "summary": "在 localhost 编辑 style_spec.md 和 SHOTBOOK，核对字幕，调用本机成片质检。",
+      "category": "生产流程",
+      "tags": [
+        "Local-First",
+        "localhost",
+        "8787",
+        "GitHub Pages"
+      ],
+      "searchText": "## 从仓库启动\n\n在仓库根目录运行：\n\n```sh\npython3 phase-b/03_local_web_workbench/server.py\n```\n\n使用 Windows Python 启动器时，将命令开头换为 `py -3`。启动后访问 `http://127.0.0.1:8787`。本地界面可新建或编辑风格、管理分镜草稿、导出 Markdown 与 JSON。成片检测调用本机 ffmpeg / ffprobe。初次使用可先参照阶段 B 模块 01 的两份样稿。\n\n| 场景 | 工作台能力 |\n| --- | --- |\n| GitHub Pages | 查全链路、筛选步骤、核对并导出备注、下载架构图和部署包 |\n| 本地生产网页 | 读写本地风格与分镜草稿、核对字幕、调用成片脚本 | [{\"basis\":\"部署包 · 模块 03 与本仓库入口适配\",\"id\":\"LOCAL-WORKBENCH-01\",\"path\":[\"启动\",\"风格与分镜\"],\"pitfall\":\"示例镜头与未对齐标记需按真实素材替换。\",\"priority\":\"按需核对\",\"redline\":false,\"sourceRefs\":[\"architecture\",\"phase-b-bundle\"],\"standard\":\"首次启动确认页面连上本地桥接；风格写入 templates，分镜草稿可下载供后续编排。\",\"title\":\"打开本地工作台并导出草稿\"},{\"basis\":\"架构图 · 本地工作台；部署包 · 模块 03\",\"id\":\"LOCAL-WORKBENCH-02\",\"path\":[\"公开页面\",\"交接\"],\"pitfall\":\"核对和备注保存在当前浏览器；本地生产、MCP 和渲染依赖各自的运行环境。\",\"priority\":\"按需核对\",\"redline\":false,\"sourceRefs\":[\"architecture\"],\"standard\":\"按分类或关键字找到条目，展开详情，核对完成并在检索台导出。\",\"title\":\"在网页检索后导出核对记录\"}]"
+    },
+    {
+      "id": "render",
+      "title": "主渲染 · HyperFrames 串行执行",
+      "summary": "将确认的网页动效组合交给 HyperFrames 执行，产出 MP4 后进入交付校验。",
+      "category": "渲染与验收",
+      "tags": [
+        "HyperFrames",
+        "MP4",
+        "60fps",
+        "8GB"
+      ],
+      "searchText": "## 渲染入口\n\n模块 04 提供 `render_serial.sh` 和起始 HTML。实际项目先将镜头编译为 HyperFrames composition，再调用 CLI。8 GB 内存环境按单条串行、2D 优先。包内命令依赖 Node / npx，并通过模块脚本调用 HyperFrames；输出进入门 B 验证。\n\n## 上游材料\n\n[HyperFrames](https://github.com/heygen-com/hyperframes) 与 [HyperFrames Launches](https://github.com/heygen-com/hyperframes-launches) 是部署包标注的渲染工程来源。剪映草稿有关入口在上游清单中另列。这里的起始组合供验证配置使用。 [{\"basis\":\"架构图 · 主渲染器；部署包 · 模块 04\",\"id\":\"RENDER-01\",\"path\":[\"渲染\",\"执行策略\"],\"pitfall\":\"脚本文件名中的 60fps 不构成实测。以产物时间戳和验证门 B 为准。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"目标成片为 60 fps。8 GB 环境单条串行，并以 2D 组合为主。\",\"title\":\"按项目画幅和帧率准备组合\"}]"
+    },
+    {
+      "id": "editroom",
+      "title": "可选精修 · Editroom 与整数帧",
+      "summary": "Apple Silicon Mac 可接入 Editroom 做时间轴精修，其他环境沿用 HyperFrames。",
+      "category": "渲染与验收",
+      "tags": [
+        "Editroom",
+        "Apple Silicon",
+        "MCP",
+        "整数帧"
+      ],
+      "searchText": "## 平台与交接\n\n模块 05 提供 `check_platform.sh`、Editroom MCP 配置示例、整数帧量测脚本和音轨抽取脚本。按包内说明在 Apple Silicon macOS 14+ 上准备 Editroom；调用后先量测源片段并按目标 fps 对齐整数帧，再整理可手调的时间轴工程。 [{\"basis\":\"架构图 · 可选精修器；部署包 · 模块 05\",\"id\":\"EDITROOM-01\",\"path\":[\"精修\",\"平台与帧对齐\"],\"pitfall\":\"对齐帧数后仍须核对音轨起止与结尾。\",\"priority\":\"按需核对\",\"redline\":false,\"sourceRefs\":[\"architecture\"],\"standard\":\"具备受支持的 Mac 和已安装的 Editroom 时验证实际 MCP 连接；精修后重新做门 B。\",\"title\":\"选用前核对平台与时间轴\"}]"
+    },
+    {
+      "id": "qa-gate-b",
+      "title": "验证门 B · 成片复核与交付",
+      "summary": "交付前逐项核对成片字幕、画面安全区、帧率、音画差、响度和人工终审。",
+      "category": "渲染与验收",
+      "tags": [
+        "ffprobe",
+        "响度",
+        "CER",
+        "安全区",
+        "截帧"
+      ],
+      "searchText": "## 架构目标与包内实现\n\n| 项目 | 架构审校稿 | 部署包原脚本 |\n| --- | --- | --- |\n| 字幕 | 与原稿比对，零错字 | 传入 script 和 SRT 时，用归一化 SequenceMatcher 检查相似度 ≥ 99% |\n| 画面安全区 | 检查眼部与底部字幕区 | ffmpeg 按间隔抽帧，须人工检查 |\n| 帧率 | 60 fps 恒定 | 用平均帧率与 60 fps 的差值做筛查，容差 0.5 |\n| 音画差 | < 80 ms | 比较音视频流时长，阈值 ≤ 80 ms |\n| 响度 | -16±2 dB（架构图原述，未标明量测口径） | volumedetect 平均电平 -20 至 -12 dB，峰值 ≤ -0.5 dB |\n\n模块 06 的 `verify_video.py` 和 `extract_safety_frames.py` 支持基础检查与抽帧。真实成片还需人工逐项核对后再交付与归档。 [{\"basis\":\"架构图 · 门 B；部署包 · 模块 06\",\"id\":\"QA-GATE-B-01\",\"path\":[\"字幕\",\"原稿 Diff\"],\"pitfall\":\"99% 的归一化相似度是当前实现，不能作为 CER=0% 的凭证。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"对成片所用 SRT 与确认稿检查术语、数字和句序，按架构目标验收零错字。\",\"title\":\"逐字核对最终交付字幕\"},{\"basis\":\"架构图 · 门 B；部署包 · 模块 06\",\"id\":\"QA-GATE-B-02\",\"path\":[\"安全区\",\"人工终审\"],\"pitfall\":\"定时截帧只产生证据，脚本未实现 Playwright 安全区判定。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"检查主要卡型、关键切点与底部字幕区，再完成人工终审。\",\"title\":\"抽帧查看眼部及底部\"},{\"basis\":\"架构图 · 门 B；部署包 · 模块 06\",\"id\":\"QA-GATE-B-03\",\"path\":[\"硬指标\",\"媒体量测\"],\"pitfall\":\"平均帧率、流时长差、平均电平各有不同口径。脚本通过后仍需按架构目标复核。\",\"priority\":\"必查\",\"redline\":true,\"sourceRefs\":[\"architecture\"],\"standard\":\"逐项按架构目标留对应报告，成片与报告一同归档。\",\"title\":\"复核恒定 60 fps、音画差与响度\"}]"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "brand": {
+    "name": "知识口播视频生产工作台",
+    "repo": "wakazhangjiahuang/style-video-pipeline-studio",
+    "pagesUrl": "https://wakazhangjiahuang.github.io/style-video-pipeline-studio"
+  },
+  "template": "ops-sop",
+  "revision": "443523be4d7a8ea1236aaab1a480687f3979a37f62d2e33243507cccee02a122"
+}
